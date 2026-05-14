@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品创建表单 - 改版对比</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f6f8; padding: 40px; color: #1a1a2e; }
+  h1 { text-align: center; font-size: 22px; font-weight: 600; margin-bottom: 40px; color: #1a1a2e; }
+  h2 { font-size: 15px; font-weight: 600; margin-bottom: 20px; position: relative; }
+  .container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1200px; margin: 0 auto; align-items: start; }
+  .col { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .old .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #fee2e2; color: #991b1b; margin-bottom: 16px; }
+  .new .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #dcfce7; color: #166534; margin-bottom: 16px; }
+
+  /* ===== 旧版样式 ===== */
+  .old-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .old-grid .field { display: flex; flex-direction: column; gap: 4px; }
+  .old-grid label { font-size: 13px; font-weight: 500; color: #374151; }
+  .old-grid label .req { color: #ef4444; margin-left: 2px; }
+  .old-grid input { height: 36px; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 10px; font-size: 13px; outline: none; }
+  .old-grid input:focus { border-color: #6366f1; ring: 2px; }
+  .old-grid .full { grid-column: span 2; }
+  .old-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+  .old-actions button { height: 34px; padding: 0 20px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .old-actions .cancel { background: #fff; border: 1px solid #d1d5db; color: #374151; }
+  .old-actions .submit { background: #4f46e5; border: none; color: #fff; }
+
+  /* ===== 新版样式 ===== */
+  .new-form { display: flex; flex-direction: column; gap: 0; }
+  .field-group { padding: 0; }
+  .field-group + .field-group { margin-top: 24px; padding-top: 24px; border-top: 1px solid #f0f0f0; }
+  .group-title { font-size: 11px; font-weight: 600; color: #9ca3af; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
+  .group-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+  .new-field { display: flex; flex-direction: column; gap: 6px; }
+  .new-field.full { grid-column: span 2; }
+  .new-field label { font-size: 13px; font-weight: 400; color: #6b7280; }
+  .new-field input { height: 36px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0 12px; font-size: 13px; outline: none; transition: border-color 0.15s; background: #fafafa; }
+  .new-field input:focus { border-color: #6366f1; background: #fff; box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
+  .new-hint { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+  .new-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #f0f0f0; }
+  .new-actions button { height: 34px; padding: 0 24px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 500; }
+  .new-actions .cancel { background: #fff; border: 1px solid #e5e7eb; color: #374151; }
+  .new-actions .submit { background: #111827; border: none; color: #fff; }
+
+  .label-row { display: flex; align-items: center; gap: 4px; }
+</style>
+</head>
+<body>
+  <h1>产品创建对话框 — 改版前后对比</h1>
+  <div class="container">
+    <!-- 旧版 -->
+    <div class="col old">
+      <h2>当前版本</h2>
+      <div class="badge">问题：拥挤 · 无层级 · 满屏星号</div>
+      <div class="old-grid">
+        <div class="field"><label>产品代码 <span class="req">*</span></label><input placeholder="字母/数字/连字符" value="P008"></div>
+        <div class="field"><label>产品名称 <span class="req">*</span></label><input placeholder="产品名称" value="3D打印机Mini"></div>
+        <div class="field"><label>产品型号 <span class="req">*</span></label><input placeholder="产品型号" value="DP-Mini-2026"></div>
+        <div class="field"><label>上市时间 <span class="req">*</span></label><input type="date" value="2026-06-01"></div>
+        <div class="field"><label>预计总出货量 <span class="req">*</span></label><input type="number" value="5000"></div>
+        <div class="field"><label>预计停产时间 <span class="req">*</span></label><input type="date" value="2028-12-31"></div>
+        <div class="field"><label>最后出货时间 <span class="req">*</span></label><input type="date" value="2029-06-30"></div>
+        <div class="field"><label>标准保修年限 <span class="req">*</span></label><input type="number" value="1"></div>
+        <div class="field full"><label>备注</label><input placeholder="可选"></div>
+      </div>
+      <div class="old-actions">
+        <button class="cancel">取消</button>
+        <button class="submit">创建</button>
+      </div>
+    </div>
+
+    <!-- 新版 -->
+    <div class="col new">
+      <h2>改版后</h2>
+      <div class="badge">改进：三分组 · 留白呼吸 · 标签轻量化</div>
+      <div class="new-form">
+        <div class="field-group">
+          <div class="group-title">基础信息</div>
+          <div class="group-grid">
+            <div class="new-field">
+              <div class="label-row"><label>产品代码</label></div>
+              <input placeholder="字母、数字或连字符" value="P008">
+            </div>
+            <div class="new-field">
+              <div class="label-row"><label>产品名称</label></div>
+              <input placeholder="产品名称" value="3D打印机Mini">
+            </div>
+            <div class="new-field">
+              <div class="label-row"><label>产品型号</label></div>
+              <input placeholder="产品型号" value="DP-Mini-2026">
+            </div>
+            <div class="new-field">
+              <div class="label-row"><label>标准保修年限</label></div>
+              <input type="number" value="1">
+              <div class="new-hint">一般为 1-3 年</div>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="group-title">时间参数</div>
+          <div class="group-grid">
+            <div class="new-field">
+              <div class="label-row"><label>上市时间</label></div>
+              <input type="date" value="2026-06-01">
+            </div>
+            <div class="new-field">
+              <div class="label-row"><label>预计停产时间</label></div>
+              <input type="date" value="2028-12-31">
+            </div>
+            <div class="new-field">
+              <div class="label-row"><label>最后出货时间</label></div>
+              <input type="date" value="2029-06-30">
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="group-title">业务数据</div>
+          <div class="group-grid">
+            <div class="new-field">
+              <div class="label-row"><label>预计总出货量</label></div>
+              <input type="number" value="5000">
+              <div class="new-hint">整机预计出货台数</div>
+            </div>
+            <div class="new-field full">
+              <div class="label-row"><label>备注</label></div>
+              <input placeholder="可选填写额外信息">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="new-actions">
+        <button class="cancel">取消</button>
+        <button class="submit">创建产品</button>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top: 32px; font-size: 13px; color: #9ca3af;">
+    左侧：当前版本 · 右侧：改版后效果
+  </div>
+</body>
+</html>

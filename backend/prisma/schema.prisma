@@ -1,0 +1,289 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ 枚举定义 ============
+
+// 产品状态：预上市 / 在售 / 停产 / 过保 / 关停
+enum ProductStatus {
+  PRE_LAUNCH      // 预上市
+  ON_SALE         // 在售
+  DISCONTINUED    // 停产
+  OUT_OF_WARRANTY // 过保
+  CLOSED          // 关停
+}
+
+// ABC物料分类
+enum ABCClass {
+  A
+  B
+  C
+}
+
+// 消耗原因
+enum ConsumptionReason {
+  NORMAL_REPAIR // 正常维修
+  DEFECTIVE     // 不良品
+  OTHER         // 其他
+}
+
+// 需求计划类型
+enum PlanType {
+  BEFORE_LAUNCH // 上市前首批备货
+  AFTER_LAUNCH  // 上市后滚动补货
+  LTB           // 停产前最终备货
+}
+
+// 备份类型
+enum BackupType {
+  FULL
+  PARTIAL
+}
+
+// ============ 用户 ============
+
+model User {
+  id        String    @id @default(uuid())
+  username  String    @unique
+  password  String
+  email     String?   @unique
+  role      String    @default("ADMIN") // 一期默认管理员
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  auditLogs AuditLog[]
+}
+
+// ============ 模块1：产品全生命周期管理 ============
+
+model Product {
+  id                        String        @id @default(uuid())
+  productCode               String        @unique // 全局唯一，创建后不可修改
+  productName               String                   // 必填
+  productModel              String                   // 必填，产品型号
+  launchDate                DateTime                 // 必填，上市时间
+  estimatedTotalShipment    Int                      // 必填，预计总出货量
+  estimatedDiscontinueDate  DateTime                 // 必填，预计停产时间
+  lastShipmentDate          DateTime                 // 必填，最后出货时间
+  standardWarrantyYears     Int                      // 必填，标准保修年限
+  status                    ProductStatus @default(PRE_LAUNCH)
+  isArchived                Boolean       @default(false) // 归档后仅可查看
+  remarks                   String?                  // 非必填
+  createdBy                 String
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+
+  // 关联
+  bomItems           BOMItem[]
+  consumptions       Consumption[]
+  purchaseInbounds   PurchaseInbound[]
+  inventoryChecks    InventoryCheck[]
+  shipments          Shipment[]
+  demandPlans        DemandPlan[]
+}
+
+// ============ 模块3：BOM清单精细化管理 ============
+
+model BOMItem {
+  id                 String   @id @default(uuid())
+  productId          String
+  materialCode       String                     // 物料编码
+  materialName       String                     // 物料名称
+  specification      String?                    // 规格型号
+  usagePerUnit       Float                      // 单台整机用量
+  leadTimeDays       Int                        // 采购周期（天）
+  moq                Int                        // 最小起订量
+  unitPrice          Float                      // 物料单价
+  initialFailureRate Float                      // 初始预估故障率
+  abcClass           ABCClass                   // ABC分类
+  substituteCode     String?                    // 替代物料编码
+  remarks            String?                    // 备注
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // 同一产品内物料编码不重复
+  @@unique([productId, materialCode])
+  @@index([productId])
+  @@index([abcClass])
+}
+
+// ============ 模块4：业务数据导入与同步管理 ============
+
+// 物料消耗数据
+model Consumption {
+  id                 String            @id @default(uuid())
+  productId          String
+  materialCode       String
+  consumptionDate    DateTime
+  consumptionQuantity Float
+  consumptionReason  ConsumptionReason @default(NORMAL_REPAIR)
+  isAbnormal         Boolean           @default(false) // 异常数据标记，标记后不纳入故障率计算
+  remarks            String?
+  createdAt          DateTime          @default(now())
+
+  product            Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, materialCode])
+  @@index([consumptionDate])
+}
+
+// 采购入库数据
+model PurchaseInbound {
+  id                  String   @id @default(uuid())
+  productId           String
+  materialCode        String
+  inboundDate         DateTime
+  inboundQuantity     Float
+  purchaseOrderNo     String?  // 采购订单号
+  expectedArrivalDate String?  // 预计到货时间
+  remarks             String?
+  createdAt           DateTime @default(now())
+
+  product             Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, materialCode])
+  @@index([inboundDate])
+}
+
+// 库存盘点数据（以最新上传为准，覆盖推算值）
+model InventoryCheck {
+  id                   String   @id @default(uuid())
+  productId            String
+  materialCode         String
+  checkDate            DateTime
+  availableQuantity    Float    // 在库可用数量
+  inTransitQuantity    Float    @default(0) // 在途采购数量
+  remarks              String?
+  createdAt            DateTime @default(now())
+
+  product              Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, materialCode, checkDate]) // 同日同物料同产品不重复
+  @@index([productId, materialCode])
+}
+
+// 实际出货数据
+model Shipment {
+  id               String   @id @default(uuid())
+  productId        String
+  shipmentDate     DateTime // 出货日期
+  shipmentQuantity Int      // 本批次出货数量
+  remarks          String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, shipmentDate])
+}
+
+// ============ 模块2：系统参数配置中心 ============
+
+model SystemConfig {
+  id          String   @id @default(uuid())
+  configKey   String   @unique
+  configValue String
+  description String?
+  category    String   // 分类：通用计算参数 / LTB专用参数 / ABC分类阈值 / ABC备货倍率
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+// ============ 模块5：需求计划计算结果 ============
+
+model DemandPlan {
+  id                          String    @id @default(uuid())
+  productId                   String
+  materialCode                String
+  planType                    PlanType
+  planDate                    DateTime  @default(now())
+
+  // 上市前首批备货(5.1)
+  baseDemand                  Float     @default(0) // 基础需求量
+  safetyStock                 Float     @default(0) // 安全库存量
+  originalSuggestedQuantity   Float     @default(0) // 原始建议备货量
+  finalSuggestedQuantity      Float     @default(0) // MOQ取整后最终建议量
+
+  // 上市后滚动补货(5.2)
+  currentAvailableStock       Float     @default(0) // 现有在库库存
+  inTransitStock              Float     @default(0) // 在途库存
+  safetyStockLevel            Float     @default(0) // 安全库存水位
+  warningLine                 Float     @default(0) // 库存预警线
+  minimumLine                 Float     @default(0) // 最低库存线
+  estimatedDailyConsumption   Float     @default(0) // 日均预估消耗量
+  estimatedMonthlyConsumption Float     @default(0) // 月均预估消耗量
+  isBelowWarningLine          Boolean   @default(false)
+  isBelowMinimumLine          Boolean   @default(false)
+  originalReorderQuantity     Float     @default(0)
+  finalReorderQuantity        Float     @default(0)
+
+  // LTB最终备货(5.3)
+  ltbBaseShipment             Float     @default(0) // LTB基础出货量
+  remainingWarrantyQuantity   Float     @default(0) // 剩余在保量
+  remainingWarrantyYears      Float     @default(0) // 剩余保修年限
+  actualFailureRate           Float     @default(0) // 实际故障率
+  estimatedTotalConsumption   Float     @default(0) // 剩余保修期预估总消耗量
+  shortageRiskCost            Float     @default(0) // 缺货风险成本
+  holdingCost                 Float     @default(0) // 呆滞成本
+  optimalQuantity             Float     @default(0) // 最优备货量
+
+  // 人工调整
+  isManuallyAdjusted          Boolean   @default(false)
+  manualAdjustmentReason      String?
+
+  remarks                     String?
+  calculationRule             String?   // 计算规则快照，方便回溯
+  createdBy                   String
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  product                     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, materialCode])
+  @@index([planType])
+  @@index([planDate])
+}
+
+// ============ 模块8：审计日志 ============
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String   // 操作类型：CREATE / UPDATE / DELETE / IMPORT / EXPORT / CALCULATE / ADJUST
+  entity    String   // 操作对象：Product / BOMItem / Consumption / Shipment 等
+  entityId  String?
+  oldValues String?  // JSON
+  newValues String?  // JSON
+  details   String?  // 操作详情
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([entity])
+  @@index([createdAt])
+  @@index([action])
+}
+
+// ============ 备份记录 ============
+
+model BackupRecord {
+  id          String     @id @default(uuid())
+  fileName    String
+  filePath    String
+  fileSize    Int
+  backupType  BackupType
+  description String?
+  createdBy   String
+  createdAt   DateTime   @default(now())
+}

@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D售后备件 — 视觉设计方案</title>
+<style>
+  /* ===== Design Tokens ===== */
+  :root {
+    --background: oklch(0.985 0.002 260);
+    --foreground: oklch(0.15 0.015 260);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.15 0.015 260);
+    --primary: oklch(0.42 0.13 265);
+    --primary-foreground: oklch(0.98 0 0);
+    --primary-light: oklch(0.42 0.13 265 / 0.08);
+    --secondary: oklch(0.55 0.06 258);
+    --secondary-foreground: oklch(0.98 0 0);
+    --accent: oklch(0.92 0.025 260);
+    --accent-foreground: oklch(0.25 0.04 265);
+    --muted: oklch(0.96 0.01 260);
+    --muted-foreground: oklch(0.55 0.02 260);
+    --border: oklch(0.88 0.015 260);
+    --input: oklch(0.86 0.02 260);
+    --ring: oklch(0.42 0.13 265);
+    --destructive: oklch(0.55 0.22 25);
+    --success: oklch(0.55 0.18 150);
+    --warning: oklch(0.65 0.18 80);
+    --info: oklch(0.55 0.12 240);
+    --sidebar: oklch(0.96 0.005 260);
+    --sidebar-foreground: oklch(0.15 0.015 260);
+    --sidebar-primary: oklch(0.42 0.13 265);
+    --sidebar-accent: oklch(0.90 0.02 260);
+    --sidebar-border: oklch(0.88 0.015 260);
+    --radius: 0.625rem;
+
+    /* Badge semantic tokens */
+    --badge-success-bg: oklch(0.55 0.18 150 / 0.15);
+    --badge-success-fg: oklch(0.40 0.18 150);
+    --badge-warning-bg: oklch(0.65 0.18 80 / 0.15);
+    --badge-warning-fg: oklch(0.50 0.18 80);
+    --badge-destructive-bg: oklch(0.55 0.22 25 / 0.15);
+    --badge-destructive-fg: oklch(0.45 0.22 25);
+    --badge-info-bg: oklch(0.55 0.12 240 / 0.15);
+    --badge-info-fg: oklch(0.40 0.12 240);
+    --badge-neutral-bg: oklch(0.92 0.01 260);
+    --badge-neutral-fg: oklch(0.45 0.02 260);
+
+    --sidebar-active-bg: oklch(0.42 0.13 265 / 0.08);
+    --sidebar-hover-bg: oklch(0.90 0.02 260);
+  }
+
+  .dark {
+    --background: oklch(0.13 0.01 260);
+    --foreground: oklch(0.92 0.01 260);
+    --card: oklch(0.18 0.015 260);
+    --card-foreground: oklch(0.92 0.01 260);
+    --primary: oklch(0.64 0.17 255);
+    --primary-foreground: oklch(0.13 0.01 260);
+    --primary-light: oklch(0.64 0.17 255 / 0.12);
+    --secondary: oklch(0.30 0.05 255);
+    --secondary-foreground: oklch(0.88 0.01 260);
+    --accent: oklch(0.25 0.04 260);
+    --accent-foreground: oklch(0.92 0.01 260);
+    --muted: oklch(0.20 0.02 260);
+    --muted-foreground: oklch(0.58 0.02 260);
+    --border: oklch(0.25 0.015 260);
+    --input: oklch(0.28 0.02 260);
+    --ring: oklch(0.64 0.17 255);
+    --sidebar: oklch(0.16 0.015 260);
+    --sidebar-foreground: oklch(0.92 0.01 260);
+    --sidebar-primary: oklch(0.64 0.17 255);
+    --sidebar-accent: oklch(0.22 0.03 260);
+    --sidebar-border: oklch(0.22 0.015 260);
+    --sidebar-active-bg: oklch(0.64 0.17 255 / 0.12);
+    --sidebar-hover-bg: oklch(0.22 0.03 260);
+
+    --badge-success-bg: oklch(0.58 0.18 150 / 0.2);
+    --badge-success-fg: oklch(0.70 0.18 150);
+    --badge-warning-bg: oklch(0.70 0.18 80 / 0.2);
+    --badge-warning-fg: oklch(0.80 0.18 80);
+    --badge-destructive-bg: oklch(0.62 0.22 25 / 0.2);
+    --badge-destructive-fg: oklch(0.72 0.22 25);
+    --badge-info-bg: oklch(0.58 0.12 240 / 0.2);
+    --badge-info-fg: oklch(0.70 0.12 240);
+    --badge-neutral-bg: oklch(0.25 0.02 260);
+    --badge-neutral-fg: oklch(0.65 0.02 260);
+  }
+
+  /* ===== Reset ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+
+  /* ===== Base ===== */
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    line-height: 1.6;
+    transition: background .3s, color .3s;
+  }
+
+  /* ===== Theme Toggle ===== */
+  .theme-toggle {
+    position: fixed; top: 16px; right: 16px; z-index: 100;
+    display: flex; gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3px;
+  }
+  .theme-toggle button {
+    border: none; background: transparent;
+    padding: 6px 14px; border-radius: calc(var(--radius) - 2px);
+    font-size: 13px; cursor: pointer; color: var(--muted-foreground);
+    transition: all .2s;
+  }
+  .theme-toggle button.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* ===== Layout ===== */
+  .app-layout { display: flex; min-height: 100vh; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 240px; flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--sidebar-border);
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .sidebar-brand {
+    height: 56px; border-bottom: 1px solid var(--sidebar-border);
+    padding: 12px 20px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .sidebar-brand h1 {
+    font-size: 16px; font-weight: 600; color: var(--sidebar-foreground);
+    letter-spacing: -0.01em; line-height: 1.3;
+  }
+  .sidebar-brand p {
+    font-size: 11px; color: var(--muted-foreground); line-height: 1.4;
+  }
+  .sidebar-nav { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 1px; }
+  .sidebar-nav a {
+    display: flex; align-items: center; gap: 10px;
+    height: 36px; padding: 0 12px;
+    border-radius: var(--radius);
+    font-size: 14px; text-decoration: none;
+    color: var(--muted-foreground);
+    transition: all .15s;
+    position: relative;
+  }
+  .sidebar-nav a:hover { background: var(--sidebar-hover-bg); color: var(--sidebar-foreground); }
+  .sidebar-nav a.active {
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-primary);
+    font-weight: 500;
+    border-left: 3px solid var(--sidebar-primary);
+    padding-left: 9px;
+  }
+  .sidebar-nav a.active svg { color: var(--sidebar-primary); }
+  .sidebar-nav a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .7; }
+  .sidebar-nav a.active svg { opacity: 1; }
+  .sidebar-footer {
+    border-top: 1px solid var(--sidebar-border);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-footer .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--primary); color: var(--primary-foreground);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .sidebar-footer .user-info { flex: 1; min-width: 0; }
+  .sidebar-footer .user-name { font-size: 13px; font-weight: 500; color: var(--sidebar-foreground); }
+  .sidebar-footer .user-role { font-size: 11px; color: var(--muted-foreground); }
+
+  /* ===== Main ===== */
+  .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .header {
+    height: 56px; border-bottom: 1px solid var(--border);
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+    background: var(--background);
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header-breadcrumb { font-size: 13px; color: var(--muted-foreground); }
+  .header-page-title { font-size: 15px; font-weight: 600; color: var(--foreground); }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .header-select {
+    height: 32px; padding: 0 28px 0 10px;
+    border: 1px solid var(--input); border-radius: var(--radius);
+    background: var(--card); color: var(--foreground);
+    font-size: 13px; cursor: pointer;
+    appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center;
+  }
+  .header-user { font-size: 13px; color: var(--muted-foreground); }
+
+  .main-content { flex: 1; padding: 24px; overflow-y: auto; }
+
+  /* ===== Sections ===== */
+  .section-title {
+    font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted-foreground); margin-bottom: 16px;
+  }
+  .section-gap { height: 32px; } /* whitespace separator */
+
+  /* ===== Page Title ===== */
+  .page-header { margin-bottom: 20px; }
+  .page-header h2 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+  .page-header p { font-size: 14px; color: var(--muted-foreground); margin-top: 2px; }
+
+  /* ===== Cards ===== */
+  .card {
+    background: var(--card); color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.4);
+    overflow: hidden;
+  }
+  .card-header { padding: 24px 24px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+  .card-title { font-size: 15px; font-weight: 500; line-height: 1.5; }
+  .card-desc { font-size: 13px; color: var(--muted-foreground); margin-top: 2px; }
+  .card-content { padding: 20px 24px 24px; }
+  .card-header + .card-content { padding-top: 16px; }
+
+  /* ===== KPI Cards ===== */
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.4);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+  .kpi-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .kpi-icon.blue { background: oklch(0.42 0.13 265 / 0.1); color: var(--primary); }
+  .kpi-icon.green { background: oklch(0.55 0.18 150 / 0.1); color: var(--success); }
+  .kpi-icon.amber { background: oklch(0.65 0.18 80 / 0.1); color: var(--warning); }
+  .kpi-icon.red { background: oklch(0.55 0.22 25 / 0.1); color: var(--destructive); }
+  .kpi-icon.teal { background: oklch(0.55 0.12 240 / 0.1); color: var(--info); }
+  .kpi-trend { font-size: 12px; font-weight: 500; }
+  .kpi-trend.up { color: var(--success); }
+  .kpi-trend.down { color: var(--destructive); }
+  .kpi-value { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+  .kpi-label { font-size: 13px; color: var(--muted-foreground); }
+
+  /* ===== Quick Links ===== */
+  .quick-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .quick-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-decoration: none; color: inherit;
+    transition: all .2s; cursor: pointer;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .quick-card:hover { border-color: var(--primary); }
+  .quick-card svg { width: 20px; height: 20px; color: var(--primary); }
+  .quick-card h4 { font-size: 14px; font-weight: 500; }
+  .quick-card p { font-size: 12px; color: var(--muted-foreground); }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 16px; border-radius: var(--radius);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: all .15s; border: 1px solid transparent; text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-outline { background: transparent; color: var(--foreground); border-color: var(--border); }
+  .btn-outline:hover { background: var(--accent); border-color: var(--input); }
+  .btn-ghost { background: transparent; color: var(--muted-foreground); }
+  .btn-ghost:hover { background: var(--accent); color: var(--foreground); }
+  .btn-sm { height: 30px; padding: 0 10px; font-size: 13px; }
+  .btn-xs { height: 24px; padding: 0 8px; font-size: 12px; }
+  .btn-icon { width: 36px; padding: 0; }
+
+  /* ===== Inputs ===== */
+  .input-group { display: flex; flex-direction: column; gap: 4px; }
+  .input-group label { font-size: 14px; font-weight: 500; color: var(--foreground); }
+  .input-wrapper { position: relative; }
+  .input-wrapper svg.input-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--muted-foreground); pointer-events: none; }
+  input[type="text"], input[type="number"], input[type="search"] {
+    height: 36px; padding: 0 12px;
+    background: transparent; color: var(--foreground);
+    border: 1px solid var(--input); border-radius: var(--radius);
+    font-size: 14px; font-family: inherit;
+    transition: all .15s; width: 100%;
+    outline: none;
+  }
+  input[type="search"] { padding-left: 32px; }
+  input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px oklch(0.42 0.13 265 / 0.2); }
+  input::placeholder { color: var(--muted-foreground); opacity: .6; }
+
+  .filter-bar {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .filter-bar .search-box { position: relative; flex: 1; max-width: 300px; }
+
+  /* ===== Table ===== */
+  .table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.4); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { position: sticky; top: 0; z-index: 1; }
+  th {
+    height: 40px; padding: 0 12px; text-align: left;
+    font-size: 12px; font-weight: 500; color: var(--muted-foreground);
+    background: var(--muted); border-bottom: 1px solid var(--border);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--foreground); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--muted); }
+  td.num { text-align: right; font-family: 'SF Mono', SFMono-Regular, ui-monospace, monospace; }
+  td.actions { text-align: right; white-space: nowrap; }
+
+  /* ===== Badges ===== */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500; line-height: 1.4;
+    white-space: nowrap;
+  }
+  .badge-default { background: oklch(0.42 0.13 265 / 0.1); color: var(--primary); }
+  .badge-success { background: var(--badge-success-bg); color: var(--badge-success-fg); }
+  .badge-warning { background: var(--badge-warning-bg); color: var(--badge-warning-fg); }
+  .badge-destructive { background: var(--badge-destructive-bg); color: var(--badge-destructive-fg); }
+  .badge-info { background: var(--badge-info-bg); color: var(--badge-info-fg); }
+  .badge-neutral { background: var(--badge-neutral-bg); color: var(--badge-neutral-fg); }
+  .badge-outline { border: 1px solid var(--border); color: var(--foreground); }
+  .badge-sm { padding: 1px 8px; font-size: 11px; }
+
+  /* ===== Tabs ===== */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 10px 20px; font-size: 14px; font-weight: 500;
+    color: var(--muted-foreground); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all .15s; background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .tab:hover { color: var(--foreground); }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* ===== Pagination ===== */
+  .pagination { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-size: 13px; }
+  .pagination .info { color: var(--muted-foreground); }
+  .pagination .controls { display: flex; gap: 4px; }
+
+  /* ===== Dialog ===== */
+  .dialog-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.15);
+    backdrop-filter: blur(2px); z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dark .dialog-overlay { background: rgba(0,0,0,0.4); }
+  .dialog {
+    background: var(--popover, var(--card)); color: var(--foreground);
+    border-radius: calc(var(--radius) * 1.4);
+    padding: 24px; width: 480px; max-width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+  .dialog-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .dialog-desc { font-size: 14px; color: var(--muted-foreground); margin-bottom: 20px; }
+  .dialog-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* ===== Config Grid ===== */
+  .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .config-item {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 16px; background: var(--muted); border-radius: var(--radius);
+  }
+  .config-item label { font-size: 14px; font-weight: 500; }
+  .config-item .hint { font-size: 11px; color: var(--muted-foreground); font-family: 'SF Mono', monospace; }
+
+  /* ===== Section Divider ===== */
+  .section-divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* ===== Color Swatch Grid ===== */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; margin: 20px 0; }
+  .swatch {
+    display: flex; flex-direction: column; gap: 4px; padding: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .swatch .preview { height: 48px; border-radius: 6px; border: 1px solid var(--border); }
+  .swatch .name { font-size: 12px; font-weight: 500; }
+  .swatch .val { font-size: 11px; color: var(--muted-foreground); font-family: monospace; word-break: break-all; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .quick-grid { grid-template-columns: repeat(3, 1fr); }
+    .config-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Content sections ===== */
+  .demo-section { margin-bottom: 48px; }
+  .demo-section > h3 {
+    font-size: 18px; font-weight: 600; margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .demo-section > p.desc { font-size: 14px; color: var(--muted-foreground); margin-bottom: 20px; }
+
+  /* ===== System Config demo ===== */
+  .config-page .config-group + .config-group { margin-top: 32px; }
+
+  /* ===== Tabs content ===== */
+  .tab-content { padding-top: 20px; }
+
+  /* SVG icons inline via data URIs */
+  .ico { display: inline-block; width: 1em; height: 1em; vertical-align: middle; background: currentColor; mask-size: cover; -webkit-mask-size: cover; }
+</style>
+</head>
+<body>
+
+<!-- ===== Theme Toggle ===== -->
+<div class="theme-toggle">
+  <button class="active" onclick="setTheme('light')">☀️ Light</button>
+  <button onclick="setTheme('dark')">🌙 Dark</button>
+</div>
+
+<div class="app-layout">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h1>3D售后备件</h1>
+      <p>需求计划管理系统</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        首页
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+        产品管理
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+        BOM管理
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        数据导入
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M8 12h8"/><path d="M8 16h6"/></svg>
+        需求计划
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+        报表分析
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        操作日志
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="12" cy="12" r="2"/><path d="m12 2v2"/><path d="m12 20v2"/></svg>
+        备份恢复
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        系统配置
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar">管</div>
+      <div class="user-info">
+        <div class="user-name">管理员</div>
+        <div class="user-role">admin@3d-planning.com</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main-area">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="header-breadcrumb">工作台</span>
+        <span style="color:var(--muted-foreground);font-size:12px;">/</span>
+        <span class="header-page-title">首页</span>
+      </div>
+      <div class="header-right">
+        <select class="header-select">
+          <option value="">全部产品</option>
+          <option>3D-PRO-001 - 智能扫描仪 Pro</option>
+          <option>3D-PRO-002 - 便携式扫描仪 Lite</option>
+          <option>3D-PRO-003 - 高精度扫描仪 Ultra</option>
+        </select>
+        <span class="header-user">管理员</span>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="main-content">
+
+      <!-- ============================================================ -->
+      <!-- KPI SECTION — 首页演示                                       -->
+      <!-- ============================================================ -->
+      <div class="page-header">
+        <h2>工作台</h2>
+        <p>概览全局数据，快速导航至核心功能</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon blue">📦</div>
+            <span class="kpi-trend up">↑ 12.5%</span>
+          </div>
+          <div class="kpi-value">7</div>
+          <div class="kpi-label">产品总数</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon teal">🔩</div>
+            <span class="kpi-trend up">↑ 5.2%</span>
+          </div>
+          <div class="kpi-value">35</div>
+          <div class="kpi-label">BOM物料总数</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon amber">⚠️</div>
+            <span class="kpi-trend up" style="color:var(--warning)">↑ 2</span>
+          </div>
+          <div class="kpi-value">3</div>
+          <div class="kpi-label">库存预警数</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon red">🚨</div>
+            <span class="kpi-trend down">↑ 1</span>
+          </div>
+          <div class="kpi-value">1</div>
+          <div class="kpi-label">缺货物料数</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon green">✅</div>
+            <span class="kpi-trend up">↓ 3.1%</span>
+          </div>
+          <div class="kpi-value">438</div>
+          <div class="kpi-label">本月消耗</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon blue">📊</div>
+            <span class="kpi-trend up">↑ 8.3%</span>
+          </div>
+          <div class="kpi-value">¥1.2M</div>
+          <div class="kpi-label">库存金额</div>
+        </div>
+      </div>
+
+      <div class="quick-grid" style="margin-bottom:32px;">
+        <a class="quick-card" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <h4>产品管理</h4>
+          <p>全生命周期管理、批量导入、状态控制</p>
+        </a>
+        <a class="quick-card" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/></svg>
+          <h4>BOM管理</h4>
+          <p>BOM明细管理、ABC分类自动计算</p>
+        </a>
+        <a class="quick-card" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg>
+          <h4>数据导入</h4>
+          <p>消耗/入库/盘点/出货数据批量导入</p>
+        </a>
+        <a class="quick-card" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+          <h4>需求计划</h4>
+          <p>智能需求预测、库存预警、采购建议</p>
+        </a>
+        <a class="quick-card" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+          <h4>报表分析</h4>
+          <p>综合报表、趋势图表、数据可视化</p>
+        </a>
+        <a class="quick-card" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42"/></svg>
+          <h4>系统配置</h4>
+          <p>计算参数、ABC阈值、备货倍率配置</p>
+        </a>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 产品管理页演示                                                -->
+      <!-- ============================================================ -->
+      <div class="section-divider"></div>
+      <div class="demo-section">
+        <h3>🖥️ 产品管理页</h3>
+        <p class="desc">多产品全生命周期管理，带搜索筛选、状态标签、CRUD 操作</p>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">产品管理</div>
+              <div class="card-desc">多产品全生命周期管理、批量导入、状态控制</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary">+ 创建产品</button>
+              <button class="btn btn-outline">📥 导入</button>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="filter-bar">
+              <div class="search-box">
+                <input type="search" placeholder="搜索产品代码或名称...">
+              </div>
+              <select class="header-select" style="width:140px;">
+                <option>全部状态</option>
+                <option>预上市</option>
+                <option>在售</option>
+                <option>已停产</option>
+                <option>已过保</option>
+                <option>已关停</option>
+              </select>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>产品代码</th>
+                    <th>产品名称</th>
+                    <th>型号</th>
+                    <th>上市时间</th>
+                    <th>估计出货量</th>
+                    <th>保修(年)</th>
+                    <th>状态</th>
+                    <th class="actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code style="font-size:13px;font-weight:500;">3D-PRO-001</code></td>
+                    <td>智能扫描仪 Pro</td>
+                    <td>SP-2000</td>
+                    <td>2024-01-15</td>
+                    <td class="num">5,000</td>
+                    <td class="num">3</td>
+                    <td><span class="badge badge-success">在售</span></td>
+                    <td class="actions">
+                      <button class="btn btn-ghost btn-sm">✏️</button>
+                      <button class="btn btn-ghost btn-sm">⚙️</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-size:13px;font-weight:500;">3D-PRO-002</code></td>
+                    <td>便携式扫描仪 Lite</td>
+                    <td>SL-1000</td>
+                    <td>2023-06-01</td>
+                    <td class="num">3,000</td>
+                    <td class="num">2</td>
+                    <td><span class="badge badge-warning">已停产</span></td>
+                    <td class="actions">
+                      <button class="btn btn-ghost btn-sm">✏️</button>
+                      <button class="btn btn-ghost btn-sm">⚙️</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-size:13px;font-weight:500;">3D-PRO-003</code></td>
+                    <td>高精度扫描仪 Ultra</td>
+                    <td>SU-3000</td>
+                    <td>2026-06-01</td>
+                    <td class="num">8,000</td>
+                    <td class="num">3</td>
+                    <td><span class="badge badge-info">预上市</span></td>
+                    <td class="actions">
+                      <button class="btn btn-ghost btn-sm">✏️</button>
+                      <button class="btn btn-ghost btn-sm">⚙️</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-size:13px;font-weight:500;">3D-PRO-004</code></td>
+                    <td>工业级3D扫描仪 Max</td>
+                    <td>SM-5000</td>
+                    <td>2022-03-01</td>
+                    <td class="num">2,000</td>
+                    <td class="num">5</td>
+                    <td><span class="badge badge-destructive">已过保</span></td>
+                    <td class="actions">
+                      <button class="btn btn-ghost btn-sm">✏️</button>
+                      <button class="btn btn-ghost btn-sm">⚙️</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-size:13px;font-weight:500;">3D-PRO-005</code></td>
+                    <td>入门级扫描仪 Mini</td>
+                    <td>SM-500</td>
+                    <td>2021-06-15</td>
+                    <td class="num">10,000</td>
+                    <td class="num">1</td>
+                    <td><span class="badge badge-neutral">已关停</span></td>
+                    <td class="actions">
+                      <button class="btn btn-ghost btn-sm">✏️</button>
+                      <button class="btn btn-ghost btn-sm">⚙️</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <span class="info">共 7 条</span>
+              <div class="controls">
+                <button class="btn btn-outline btn-sm">上一页</button>
+                <span style="display:flex;align-items:center;padding:0 12px;font-size:13px;color:var(--muted-foreground);">第 1 / 2 页</span>
+                <button class="btn btn-outline btn-sm">下一页</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 需求计划页演示                                                -->
+      <!-- ============================================================ -->
+      <div class="demo-section">
+        <h3>📐 需求计划页</h3>
+        <p class="desc">核心物料计划计算引擎，含产品选择、KPI 摘要、Tab 切换、计算结果表</p>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">智能需求计划</div>
+              <div class="card-desc">核心物料计划计算引擎，支持上市前/后及LTB备货</div>
+            </div>
+          </div>
+          <div class="card-content">
+            <!-- Product selector row -->
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+              <label style="font-size:14px;font-weight:500;white-space:nowrap;">选择产品</label>
+              <select class="header-select" style="flex:1;max-width:360px;">
+                <option>3D-PRO-001 - 智能扫描仪 Pro</option>
+                <option>3D-PRO-002 - 便携式扫描仪 Lite</option>
+                <option>3D-PRO-003 - 高精度扫描仪 Ultra</option>
+              </select>
+            </div>
+
+            <!-- KPI summary row -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+              <div class="kpi-card" style="padding:14px 16px;">
+                <div class="kpi-label">累计出货量</div>
+                <div class="kpi-value" style="font-size:20px;">4,520</div>
+              </div>
+              <div class="kpi-card" style="padding:14px 16px;">
+                <div class="kpi-label">在保数量</div>
+                <div class="kpi-value" style="font-size:20px;">3,280</div>
+              </div>
+              <div class="kpi-card" style="padding:14px 16px;">
+                <div class="kpi-label">实际故障率</div>
+                <div class="kpi-value" style="font-size:20px;">1.25%</div>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+              <button class="tab active">📋 上市后滚动补货</button>
+              <button class="tab">📦 上市前首批</button>
+              <button class="tab">🔄 LTB 最终备货</button>
+            </div>
+
+            <div class="tab-content">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <span style="font-size:13px;color:var(--muted-foreground);">根据近6个月消耗数据，滚动计算物料的建议补货量</span>
+                <button class="btn btn-primary">🔄 开始测算</button>
+              </div>
+
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>物料编码</th>
+                      <th>物料名称</th>
+                      <th>ABC分类</th>
+                      <th>在库库存</th>
+                      <th>在途库存</th>
+                      <th>安全库存</th>
+                      <th>月均消耗</th>
+                      <th>预警线</th>
+                      <th>建议补货</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code style="font-size:12px;">MAT-A001</code></td>
+                      <td>主控芯片</td>
+                      <td><span class="badge badge-destructive badge-sm">A</span></td>
+                      <td class="num">15</td>
+                      <td class="num">20</td>
+                      <td class="num">24</td>
+                      <td class="num">3.2</td>
+                      <td><span class="badge badge-destructive badge-sm">低于预警</span></td>
+                      <td class="num" style="font-weight:600;">100</td>
+                    </tr>
+                    <tr>
+                      <td><code style="font-size:12px;">MAT-A002</code></td>
+                      <td>激光模组</td>
+                      <td><span class="badge badge-destructive badge-sm">A</span></td>
+                      <td class="num">8</td>
+                      <td class="num">10</td>
+                      <td class="num">30</td>
+                      <td class="num">5.4</td>
+                      <td><span class="badge badge-destructive badge-sm">低于预警</span></td>
+                      <td class="num" style="font-weight:600;">100</td>
+                    </tr>
+                    <tr>
+                      <td><code style="font-size:12px;">MAT-A003</code></td>
+                      <td>步进电机</td>
+                      <td><span class="badge badge-warning badge-sm">B</span></td>
+                      <td class="num">45</td>
+                      <td class="num">—</td>
+                      <td class="num">50</td>
+                      <td class="num">12.0</td>
+                      <td><span class="badge badge-warning badge-sm">低于预警</span></td>
+                      <td class="num" style="font-weight:600;">200</td>
+                    </tr>
+                    <tr>
+                      <td><code style="font-size:12px;">MAT-A005</code></td>
+                      <td>连接线束</td>
+                      <td><span class="badge badge-info badge-sm">C</span></td>
+                      <td class="num">120</td>
+                      <td class="num">—</td>
+                      <td class="num">150</td>
+                      <td class="num">18.0</td>
+                      <td><span class="badge badge-neutral badge-sm">正常</span></td>
+                      <td class="num" style="font-weight:600;">500</td>
+                    </tr>
+                    <tr>
+                      <td><code style="font-size:12px;">MAT-A008</code></td>
+                      <td>电源模块</td>
+                      <td><span class="badge badge-destructive badge-sm">A</span></td>
+                      <td class="num">12</td>
+                      <td class="num">8</td>
+                      <td class="num">20</td>
+                      <td class="num">3.5</td>
+                      <td><span class="badge badge-destructive badge-sm">低于预警</span></td>
+                      <td class="num" style="font-weight:600;">80</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 系统配置页演示                                                -->
+      <!-- ============================================================ -->
+      <div class="demo-section">
+        <h3>⚙️ 系统参数配置页</h3>
+        <p class="desc">所有影响物料计算的规则、系数、阈值，全部可视化配置</p>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">系统参数配置</div>
+              <div class="card-desc">所有影响物料计算的规则、系数、阈值，全部可视化配置</div>
+            </div>
+            <button class="btn btn-primary">💾 保存全部</button>
+          </div>
+          <div class="card-content">
+            <div class="config-page">
+              <div class="config-group">
+                <div class="section-title">通用计算参数</div>
+                <div class="config-grid">
+                  <div class="config-item">
+                    <label>安全库存系数</label>
+                    <input type="number" value="1.5" step="0.1">
+                    <span class="hint">safety_stock_factor</span>
+                  </div>
+                  <div class="config-item">
+                    <label>库存预警线倍数</label>
+                    <input type="number" value="1.5" step="0.1">
+                    <span class="hint">warning_line_multiplier</span>
+                  </div>
+                  <div class="config-item">
+                    <label>最低库存线倍数</label>
+                    <input type="number" value="0.8" step="0.1">
+                    <span class="hint">minimum_line_multiplier</span>
+                  </div>
+                  <div class="config-item">
+                    <label>呆滞物料判定天数</label>
+                    <input type="number" value="180">
+                    <span class="hint">stagnant_days_threshold</span>
+                  </div>
+                  <div class="config-item">
+                    <label>缺货单位成本 (元)</label>
+                    <input type="number" value="500">
+                    <span class="hint">shortage_unit_cost</span>
+                  </div>
+                  <div class="config-item">
+                    <label>消耗数据拟合月数 N</label>
+                    <input type="number" value="6">
+                    <span class="hint">consumption_fit_months</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="config-group">
+                <div class="section-title" style="margin-top:32px;">ABC 分类阈值</div>
+                <div class="config-grid">
+                  <div class="config-item">
+                    <label>A 类物料单价下限 (元)</label>
+                    <input type="number" value="80">
+                    <span class="hint">abc_a_price_threshold</span>
+                  </div>
+                  <div class="config-item">
+                    <label>C 类物料单价上限 (元)</label>
+                    <input type="number" value="20">
+                    <span class="hint">abc_c_price_threshold</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="config-group">
+                <div class="section-title" style="margin-top:32px;">ABC 备货倍率</div>
+                <div class="config-grid">
+                  <div class="config-item">
+                    <label>A 类安全库存倍率</label>
+                    <input type="number" value="1.5" step="0.1">
+                    <span class="hint">abc_a_safety_multiplier</span>
+                  </div>
+                  <div class="config-item">
+                    <label>B 类安全库存倍率</label>
+                    <input type="number" value="1.2" step="0.1">
+                    <span class="hint">abc_b_safety_multiplier</span>
+                  </div>
+                  <div class="config-item">
+                    <label>C 类安全库存倍率</label>
+                    <input type="number" value="1.0" step="0.1">
+                    <span class="hint">abc_c_safety_multiplier</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 调色板展示                                                    -->
+      <!-- ============================================================ -->
+      <div class="section-divider"></div>
+      <div class="demo-section">
+        <h3>🎨 配色系统</h3>
+        <p class="desc">深藏靛蓝 (Deep Navy Indigo) 主色调 + 语义色 + 完整色板</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div>
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:12px;">Light Mode</h4>
+            <div class="color-grid" style="grid-template-columns:repeat(2,1fr);">
+              <div class="swatch"><div class="preview" style="background:var(--primary)"></div><div class="name">Primary</div><div class="val">oklch(0.42 0.13 265)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--secondary)"></div><div class="name">Secondary</div><div class="val">oklch(0.55 0.06 258)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--accent)"></div><div class="name">Accent</div><div class="val">oklch(0.92 0.025 260)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--muted)"></div><div class="name">Muted</div><div class="val">oklch(0.96 0.01 260)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--success)"></div><div class="name">Success</div><div class="val">oklch(0.55 0.18 150)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--warning)"></div><div class="name">Warning</div><div class="val">oklch(0.65 0.18 80)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--destructive)"></div><div class="name">Destructive</div><div class="val">oklch(0.55 0.22 25)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--info)"></div><div class="name">Info</div><div class="val">oklch(0.55 0.12 240)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--border)"></div><div class="name">Border</div><div class="val">oklch(0.88 0.015 260)</div></div>
+              <div class="swatch"><div class="preview" style="background:var(--background);border-color:var(--border)"></div><div class="name">Background</div><div class="val">oklch(0.985 0.002 260)</div></div>
+            </div>
+          </div>
+          <div>
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:12px;">Dark Mode</h4>
+            <div class="color-grid is-dark" style="grid-template-columns:repeat(2,1fr);">
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.64 0.17 255)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Primary</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.64 0.17 255)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.30 0.05 255)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Secondary</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.30 0.05 255)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.25 0.04 260)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Accent</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.25 0.04 260)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.20 0.02 260)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Muted</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.20 0.02 260)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.58 0.18 150)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Success</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.58 0.18 150)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.70 0.18 80)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Warning</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.70 0.18 80)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.62 0.22 25)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Destructive</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.62 0.22 25)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.58 0.12 240)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Info</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.58 0.12 240)</div></div>
+              <div class="swatch" style="background:oklch(0.18 0.015 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.25 0.015 260)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Border</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.25 0.015 260)</div></div>
+              <div class="swatch" style="background:oklch(0.13 0.01 260);border-color:oklch(0.25 0.015 260);"><div class="preview" style="background:oklch(0.13 0.01 260);border:1px solid oklch(0.25 0.015 260)"></div><div class="name" style="color:oklch(0.92 0.01 260)">Background</div><div class="val" style="color:oklch(0.58 0.02 260)">oklch(0.13 0.01 260)</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <h4 style="font-size:14px;font-weight:600;margin-bottom:12px;">语义 Badge 色板</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <span class="badge badge-success">在售</span>
+            <span class="badge badge-warning">已停产</span>
+            <span class="badge badge-destructive">已过保</span>
+            <span class="badge badge-info">预上市</span>
+            <span class="badge badge-neutral">已关停</span>
+            <span class="badge badge-default">默认</span>
+            <span class="badge badge-outline">Outline</span>
+            <span class="badge badge-success badge-sm">A类</span>
+            <span class="badge badge-warning badge-sm">B类</span>
+            <span class="badge badge-info badge-sm">C类</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- 组件展示 -->
+      <!-- ============================================================ -->
+      <div class="section-divider"></div>
+      <div class="demo-section">
+        <h3>🧩 基础组件</h3>
+        <p class="desc">按钮、输入框、对话框等 UI 基元</p>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div>
+            <h4 style="font-size:14px;font-weight:500;margin-bottom:8px;">按钮</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button class="btn btn-primary">主要按钮</button>
+              <button class="btn btn-outline">次要按钮</button>
+              <button class="btn btn-ghost">幽灵按钮</button>
+              <button class="btn btn-primary btn-sm">小按钮</button>
+              <button class="btn btn-outline btn-sm">小按钮</button>
+            </div>
+          </div>
+
+          <div>
+            <h4 style="font-size:14px;font-weight:500;margin-bottom:8px;">输入框</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;">
+              <div class="input-group" style="width:240px;">
+                <label>产品名称</label>
+                <input type="text" placeholder="请输入产品名称">
+              </div>
+              <div class="input-group" style="width:160px;">
+                <label>数量</label>
+                <input type="number" placeholder="0">
+              </div>
+              <div style="width:240px;">
+                <div class="input-wrapper">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                  <input type="search" placeholder="搜索物料编码或名称...">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 style="font-size:14px;font-weight:500;margin-bottom:8px;">对话框</h4>
+            <div style="position:relative;">
+              <div class="dialog-overlay" style="position:relative;background:transparent;backdrop-filter:none;height:auto;">
+                <div class="dialog" style="box-shadow:0 4px 16px rgba(0,0,0,0.06);border:1px solid var(--border);">
+                  <div class="dialog-title">创建产品</div>
+                  <div class="dialog-desc">填写产品基本信息，带 * 为必填项</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="input-group"><label>产品代码 *</label><input type="text" placeholder="如 3D-PRO-008"></div>
+                    <div class="input-group"><label>产品名称 *</label><input type="text" placeholder="如 智能扫描仪"></div>
+                    <div class="input-group"><label>产品型号 *</label><input type="text" placeholder="如 SP-3000"></div>
+                    <div class="input-group"><label>保修年限 *</label><input type="number" placeholder="3"></div>
+                  </div>
+                  <div class="dialog-footer">
+                    <button class="btn btn-outline">取消</button>
+                    <button class="btn btn-primary">创建</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+</div>
+
+<script>
+  function setTheme(mode) {
+    document.querySelectorAll('.theme-toggle button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    if (mode === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }
+</script>
+
+</body>
+</html>
